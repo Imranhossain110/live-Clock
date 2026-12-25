@@ -1,3 +1,4 @@
+
 name: Build Imran Live Clock APK
 
 on:
@@ -24,6 +25,37 @@ jobs:
       - name: Extract Project
         run: |
           unzip -q Imran_Live_Clock_Project.zip -d extracted
+
+      - name: Fix JVM Targets
+        run: |
+          cat > extracted/Imran_Live_Clock/app/build.gradle.kts <<'EOF'
+          plugins {
+              id("com.android.application")
+              id("org.jetbrains.kotlin.android")
+          }
+
+          android {
+              namespace = "com.imran.liveclock"
+              compileSdk = 35
+
+              defaultConfig {
+                  applicationId = "com.imran.liveclock"
+                  minSdk = 26
+                  targetSdk = 35
+                  versionCode = 1
+                  versionName = "1.0"
+              }
+
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+
+              kotlinOptions {
+                  jvmTarget = "17"
+              }
+          }
+          EOF
 
       - name: Build APK
         uses: gradle/actions/setup-gradle@v4
