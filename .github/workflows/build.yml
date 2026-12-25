@@ -1,0 +1,42 @@
+name: Build Imran Live Clock APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'Imran_Live_Clock_Project.zip'
+      - '.github/workflows/build.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Extract Project
+        run: |
+          unzip -q Imran_Live_Clock_Project.zip -d extracted
+
+      - name: Build APK
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.9
+
+      - name: Compile
+        run: |
+          cd extracted/Imran_Live_Clock
+          gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Imran-Live-Clock-APK
+          path: extracted/Imran_Live_Clock/app/build/outputs/apk/debug/app-debug.apk
